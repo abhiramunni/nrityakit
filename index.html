@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NrityaKit — Bharatanatyam Practice, Beat by Beat</title>
+<meta name="description" content="A tala metronome, adavu library, mudra flashcards and practice log for Bharatanatyam students. No sign-up, everything stays on your device.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#faf3e7;--paper2:#f3e7d3;--ink:#2b1a12;--muted:#7a5c48;--maroon:#7a1f2b;--maroon2:#5c1420;--terra:#c05a2e;--bronze:#a8742c;--gold:#d9a441;--amber:#e8a33d;--card:#fffaf0;--line:#e5d3b8;--dark:#1d100b;--good:#5d7a3a;--radius:18px;--shadow:0 18px 44px rgba(64,32,12,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;overflow-x:hidden}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;line-height:1.08}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit}
+img{max-width:100%}
+a{color:var(--maroon)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+/* ---------- intro curtain ---------- */
+#intro{position:fixed;inset:0;z-index:200;background:var(--dark);display:flex;align-items:center;justify-content:center;transition:opacity .7s ease,visibility .7s}
+#intro.done{opacity:0;visibility:hidden;pointer-events:none}
+.curtain{position:absolute;top:0;bottom:0;width:52%;background:repeating-linear-gradient(90deg,#4a0f18 0 26px,#6d1a28 26px 52px,#380b12 52px 78px);transition:transform 1.6s cubic-bezier(.7,0,.2,1)}
+.curtain.left{left:0;border-right:4px solid var(--gold)}
+.curtain.right{right:0;border-left:4px solid var(--gold)}
+#intro.open .curtain.left{transform:translateX(-102%)}
+#intro.open .curtain.right{transform:translateX(102%)}
+.intro-core{position:relative;z-index:2;text-align:center;color:var(--paper);padding:24px;transition:opacity .5s}
+#intro.open .intro-core{opacity:0}
+.intro-lamp{width:74px;height:74px;margin:0 auto 14px;animation:flicker 1.6s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+#introTitle{font-size:clamp(2.4rem,9vw,4.6rem);font-weight:900;letter-spacing:.14em}
+#introTitle span{display:inline-block;opacity:0;transform:translateY(26px) rotate(3deg);animation:rise .7s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.intro-sub{margin-top:10px;color:#e8cfa8;letter-spacing:.28em;text-transform:uppercase;font-size:.72rem;font-weight:700}
+.intro-bar{width:min(320px,70vw);height:5px;background:rgba(250,243,231,.22);border-radius:99px;margin:26px auto 12px;overflow:hidden}
+.intro-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--gold));border-radius:99px;transition:width .2s linear}
+.intro-skip{font-size:.8rem;color:#cdb08a}
+/* ---------- header / stage ---------- */
+header{position:sticky;top:0;z-index:60;background:rgba(29,16,11,.94);color:var(--paper);backdrop-filter:blur(8px)}
+.nav{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 20px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fraunces,serif;font-weight:900;font-size:1.3rem;letter-spacing:.04em;color:var(--paper);text-decoration:none}
+.logo svg{width:32px;height:32px}
+.nav nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.nav nav a{color:#e8cfa8;text-decoration:none;font-size:.86rem;font-weight:600;padding:7px 11px;border-radius:99px;transition:.25s}
+.nav nav a:hover{background:rgba(232,163,61,.18);color:#fff}
+.valance{height:26px;background:radial-gradient(circle at 25px -6px,transparent 24px,var(--maroon2) 25px);background-size:50px 26px;background-repeat:repeat-x}
+.stage{position:relative;background:var(--dark);color:var(--paper);overflow:hidden}
+.stage-photo{position:absolute;inset:0}
+.stage-photo img{width:100%;height:100%;object-fit:cover;object-position:center 30%;animation:kenburns 26s ease-in-out infinite alternate}
+@keyframes kenburns{from{transform:scale(1) translateX(0)}to{transform:scale(1.12) translateX(-1.6%)}}
+.stage-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,9,5,.88) 0%,rgba(20,9,5,.62) 46%,rgba(20,9,5,.12) 78%),linear-gradient(0deg,rgba(20,9,5,.85),transparent 42%)}
+.stage-inner{position:relative;max-width:1180px;margin:0 auto;padding:74px 20px 54px;min-height:520px;display:flex;flex-direction:column;justify-content:flex-end}
+.eyebrow{letter-spacing:.3em;text-transform:uppercase;font-size:.72rem;font-weight:800;color:var(--amber)}
+.stage h1{font-size:clamp(2.5rem,6.4vw,4.4rem);font-weight:900;max-width:640px;margin:14px 0}
+.stage h1 em{color:var(--gold);font-style:italic}
+.stage p.lede{max-width:540px;color:#f0ddc0;font-size:1.05rem}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;padding:13px 24px;font-weight:700;background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff;box-shadow:0 12px 26px rgba(192,90,46,.35);transition:.25s;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:rgba(250,243,231,.1);color:var(--paper);border:1px solid rgba(250,243,231,.45);box-shadow:none}
+.btn.dark{background:var(--maroon);box-shadow:0 12px 26px rgba(122,31,43,.3)}
+.btn.plain{background:var(--paper2);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.btn.small{padding:9px 16px;font-size:.88rem}
+.stats{position:relative;max-width:1180px;margin:-34px auto 0;padding:0 20px;z-index:5}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-align:center}
+.stat b{font-family:Fraunces,serif;font-size:1.9rem;display:block;color:var(--maroon)}
+.stat span{font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+main{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
+section{margin-top:58px}
+.sec-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.sec-head h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900}
+.sec-head .kicker{color:var(--terra);font-weight:800;letter-spacing:.24em;text-transform:uppercase;font-size:.72rem}
+.helper{color:var(--muted);max-width:720px;margin-bottom:20px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 10px 30px rgba(64,32,12,.08)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-weight:600;font-size:.88rem;transition:.2s}
+.chip:hover{border-color:var(--bronze)}
+.chip.on{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+label.f{display:block;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--terra)}
+select,input[type=number],input[type=text]{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+/* tala */
+.tala-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch}
+.tala-stage{background:radial-gradient(circle at 50% 38%,#4a2417,#1d100b 72%);border-radius:22px;color:var(--paper);padding:26px;text-align:center;position:relative;overflow:hidden}
+.tala-ring{position:relative;width:min(320px,78vw);aspect-ratio:1;margin:8px auto}
+.tala-ring .ring-line{position:absolute;inset:9%;border:2px dashed rgba(217,164,65,.4);border-radius:50%}
+.beat-dot{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:rgba(250,243,231,.1);border:2px solid rgba(217,164,65,.55);color:#e8cfa8;font-weight:800;display:flex;align-items:center;justify-content:center;transition:.18s}
+.beat-dot.samam{border-color:var(--gold);color:var(--gold)}
+.beat-dot.now{background:linear-gradient(135deg,var(--amber),var(--terra));color:#fff;transform-origin:center;box-shadow:0 0 0 10px rgba(232,163,61,.22)}
+.tala-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.tala-centre b{font-family:Fraunces,serif;font-size:2.6rem;color:#fff;line-height:1}
+.tala-centre span{font-size:.74rem;letter-spacing:.24em;text-transform:uppercase;color:#e8cfa8;font-weight:700}
+.grouping{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.grouping span{background:rgba(250,243,231,.12);border:1px solid rgba(217,164,65,.4);padding:6px 13px;border-radius:99px;font-size:.84rem;font-weight:600}
+.tala-controls{display:grid;gap:18px}
+.bpm-row{display:flex;align-items:center;gap:14px}
+.bpm-row b{font-family:Fraunces,serif;font-size:1.7rem;color:var(--maroon);min-width:92px}
+.verdict{background:var(--paper2);border-left:5px solid var(--gold);border-radius:12px;padding:14px 16px;font-size:.95rem}
+/* adavu */
+.adavu-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(258px,300px);gap:16px;overflow-x:auto;padding:6px 2px 18px;scroll-snap-type:x mandatory}
+.adavu{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;scroll-snap-align:start;transition:.25s;display:flex;flex-direction:column;gap:8px}
+.adavu:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.adavu .lvl{align-self:flex-start;font-size:.7rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:var(--paper2);color:var(--bronze);padding:4px 10px;border-radius:99px}
+.adavu h3{font-size:1.35rem}
+.sollu{font-family:Fraunces,serif;font-style:italic;color:var(--maroon);font-size:1.02rem}
+.adavu p{color:var(--muted);font-size:.92rem;flex:1}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;padding:2px}
+.stars svg{width:24px;height:24px;fill:#e5d3b8;transition:.2s}
+.stars button.on svg{fill:var(--gold)}
+.tickbtn{border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 14px;font-weight:700;font-size:.86rem;transition:.2s}
+.tickbtn.on{background:var(--good);border-color:var(--good);color:#fff}
+/* hold + mudra split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.hold-ring{position:relative;width:210px;height:210px;margin:10px auto}
+.hold-ring svg{transform:rotate(-90deg)}
+.hold-centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hold-centre b{font-family:Fraunces,serif;font-size:2.5rem;color:var(--maroon)}
+.hold-centre span{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.flash{perspective:1200px;min-height:236px}
+.flash-inner{position:relative;min-height:236px;transition:transform .65s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flash.flipped .flash-inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.face.front{background:linear-gradient(150deg,var(--maroon),var(--maroon2));color:var(--paper)}
+.face.back{background:var(--paper2);border:1px solid var(--line);transform:rotateY(180deg)}
+.face h3{font-size:2rem}
+.face .meaning{font-family:Fraunces,serif;font-style:italic;color:var(--gold);font-size:1.1rem}
+.face.back .meaning{color:var(--terra)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row.between{justify-content:space-between}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quiz-opts button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:13px;font-weight:700;transition:.2s}
+.quiz-opts button.right{background:var(--good);color:#fff;border-color:var(--good)}
+.quiz-opts button.wrong{background:var(--maroon);color:#fff;border-color:var(--maroon)}
+/* session + log */
+.plan-list{display:grid;gap:10px;margin-top:16px}
+.plan-item{display:flex;gap:13px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}
+.plan-item .mins{font-family:Fraunces,serif;font-weight:900;color:var(--terra);font-size:1.25rem;min-width:64px}
+.plan-item p{color:var(--muted);font-size:.9rem}
+.plan-item.done{opacity:.62}
+.plan-item.done h4{text-decoration:line-through}
+.log-row{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-top:10px}
+.log-row .when{font-weight:800;color:var(--maroon);min-width:96px}
+.log-row .what{flex:1}
+.log-row .what small{color:var(--muted);display:block}
+.del{border:0;background:var(--paper2);width:34px;height:34px;border-radius:50%;font-weight:800;color:var(--maroon)}
+.tag{font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:var(--paper2);color:var(--bronze);padding:3px 9px;border-radius:99px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:16px}
+/* guides */
+.guides{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;transition:.25s}
+.guide:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.guide .num{font-family:Fraunces,serif;font-size:2rem;color:var(--gold);font-weight:900}
+.guide h3{margin:6px 0 8px;font-size:1.2rem}
+.guide p{color:var(--muted);font-size:.93rem}
+.flatlay{border-radius:22px;overflow:hidden;position:relative;min-height:300px;margin-top:22px}
+.flatlay img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kenburns 30s ease-in-out infinite alternate}
+.flatlay .cap{position:absolute;left:0;right:0;bottom:0;padding:44px 24px 20px;background:linear-gradient(transparent,rgba(20,9,5,.88));color:var(--paper)}
+footer{background:var(--dark);color:#cdb08a;padding:38px 20px;text-align:center;font-size:.9rem}
+footer b{color:var(--paper);font-family:Fraunces,serif}
+/* coach + toast */
+#coach{position:fixed;inset:0;z-index:150;background:rgba(20,9,5,.66);display:none;align-items:flex-end;justify-content:center;padding:20px}
+#coach.show{display:flex}
+.coach-card{background:var(--card);border-radius:24px;max-width:460px;width:100%;padding:28px;box-shadow:var(--shadow);animation:coachUp .45s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes coachUp{from{transform:translateY(46px);opacity:0}}
+.coach-card h3{font-size:1.55rem;margin:8px 0}
+.coach-card p{color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,90px);background:var(--ink);color:var(--paper);padding:13px 22px;border-radius:99px;font-weight:600;z-index:160;transition:.4s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){.tala-wrap,.split{grid-template-columns:1fr}.guides{grid-template-columns:1fr 1fr}.stats-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.guides{grid-template-columns:1fr}.nav nav{display:none}.stage-inner{min-height:460px;padding-top:52px}.quiz-opts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+  <div class="curtain left"></div><div class="curtain right"></div>
+  <div class="intro-core">
+    <svg class="intro-lamp" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c7 12 7 20 0 28-7-8-7-16 0-28z" fill="#e8a33d"/><path d="M50 24c3.5 6 3.5 10 0 14-3.5-4-3.5-8 0-14z" fill="#faf3e7"/><path d="M14 52h72c-3 14-17 22-36 22S17 66 14 52z" fill="#a8742c"/><rect x="44" y="76" width="12" height="7" rx="2" fill="#a8742c"/><rect x="32" y="85" width="36" height="5" rx="2.5" fill="#7a1f2b"/></svg>
+    <div id="introTitle" class="serif" aria-label="NrityaKit"></div>
+    <div class="intro-sub">Bharatanatyam practice</div>
+    <div class="intro-bar"><i id="introBar"></i></div>
+    <div class="intro-skip">Tap anywhere to skip</div>
+  </div>
+</div>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="#top"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 12c7 12 7 20 0 28-7-8-7-16 0-28z" fill="#e8a33d"/><path d="M14 52h72c-3 14-17 22-36 22S17 66 14 52z" fill="#d9a441"/><rect x="32" y="85" width="36" height="5" rx="2.5" fill="#c05a2e"/></svg>NrityaKit</a>
+    <nav>
+      <a href="#tala">Tala</a><a href="#adavu">Adavus</a><a href="#hold">Araimandi</a><a href="#mudra">Mudras</a><a href="#session">Session</a><a href="#log">Log</a><a href="#guides">Guides</a>
+    </nav>
+  </div>
+  <div class="valance" aria-hidden="true"></div>
+</header>
+
+<div class="stage" id="top">
+  <div class="stage-photo"><img src="nrityakit-hero.webp" alt="Bharatanatyam dancer in a maroon and gold costume holding a pose under warm stage light" onerror="this.style.display='none'"></div>
+  <div class="stage-shade"></div>
+  <div class="stage-inner">
+    <div class="eyebrow">Practice companion · No sign-up</div>
+    <h1>Find the beat. <em>Hold the line.</em> Dance it clean.</h1>
+    <p class="lede">A tala metronome that counts the cycle with you, an adavu library with mastery stars, mudra flashcards, and a practice log that keeps your streak honest.</p>
+    <div class="hero-cta">
+      <a class="btn" href="#tala">Start the tala</a>
+      <a class="btn ghost" href="#session">Build today's session</a>
+    </div>
+  </div>
+</div>
+
+<div class="stats"><div class="stats-grid">
+  <div class="stat"><b id="statSessions">0</b><span>Sessions logged</span></div>
+  <div class="stat"><b id="statMinutes">0</b><span>Minutes this week</span></div>
+  <div class="stat"><b id="statStreak">0</b><span>Day streak</span></div>
+  <div class="stat"><b id="statQuiz">—</b><span>Best mudra quiz</span></div>
+</div></div>
+
+<main>
+<section id="tala" class="reveal">
+  <div class="sec-head"><div><div class="kicker">01 · Tala metronome</div><h2>The cycle, counted for you</h2></div></div>
+  <p class="helper">Pick a tala, set the speed, and press start. The gold dot is samam — beat one, where every cycle begins again. Schools count some talas differently, so match this to how your guru teaches it.</p>
+  <div class="tala-wrap">
+    <div class="tala-stage">
+      <div class="tala-ring" id="talaRing"><div class="ring-line"></div>
+        <div class="tala-centre"><b id="beatNow">–</b><span id="cycleNow">Cycle 0</span></div>
+      </div>
+      <div class="grouping" id="grouping"></div>
+      <button class="btn" id="talaToggle" type="button">Start tala</button>
+    </div>
+    <div class="card tala-controls">
+      <div><label class="f" for="talaSelect">Tala</label>
+        <select id="talaSelect"></select></div>
+      <div><label class="f" for="bpm">Speed (beats per minute)</label>
+        <div class="bpm-row"><input type="range" id="bpm" min="40" max="160" step="2" value="80"><b><span id="bpmLabel">80</span> bpm</b></div>
+        <p class="helper" style="margin:4px 0 0" id="bpmHint">Steady practice speed.</p></div>
+      <div><label class="f" for="cycles">Cycles to practise</label>
+        <input type="number" id="cycles" min="1" max="200" value="10"></div>
+      <div class="verdict" id="talaVerdict"></div>
+      <p class="helper" style="margin:0">Tip: say the sollukattu out loud for the first few cycles. If you can speak it evenly, your feet will follow.</p>
+    </div>
+  </div>
+</section>
+
+<section id="adavu" class="reveal">
+  <div class="sec-head"><div><div class="kicker">02 · Adavu library</div><h2>Steps worth repeating</h2></div>
+    <div class="chips" id="adavuFilters" style="margin-left:auto">
+      <button class="chip on" type="button" data-filter="All">All</button>
+      <button class="chip" type="button" data-filter="Foundation">Foundation</button>
+      <button class="chip" type="button" data-filter="Building">Building</button>
+      <button class="chip" type="button" data-filter="Advanced">Advanced</button>
+    </div></div>
+  <p class="helper">Tap the stars as a step gets cleaner — one star is shaky, three is stage-ready. Tick “Practised today” after your repetitions. Scroll sideways for more.</p>
+  <div class="adavu-rail" id="adavuRail"></div>
+</section>
+
+<section id="hold" class="reveal">
+  <div class="sec-head"><div><div class="kicker">03 · Araimandi hold</div><h2>Strong base, calm face</h2></div></div>
+  <p class="helper">The half-sitting araimandi is the foundation everything stands on. Hold it steady, breathe normally, and build up slowly. Stop if your knees hurt — alignment first, depth later.</p>
+  <div class="split">
+    <div class="card" style="text-align:center">
+      <div class="chips" id="holdPresets" style="justify-content:center">
+        <button class="chip" type="button" data-hold="30">30 sec</button>
+        <button class="chip on" type="button" data-hold="60">60 sec</button>
+        <button class="chip" type="button" data-hold="90">90 sec</button>
+        <button class="chip" type="button" data-hold="120">120 sec</button>
+      </div>
+      <div class="hold-ring">
+        <svg width="210" height="210" viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" stroke="#f3e7d3" stroke-width="14"/><circle id="holdArc" cx="105" cy="105" r="92" fill="none" stroke="#c05a2e" stroke-width="14" stroke-linecap="round" stroke-dasharray="578" stroke-dashoffset="0"/></svg>
+        <div class="hold-centre"><b id="holdTime">60</b><span>seconds left</span></div>
+      </div>
+      <div class="row" style="justify-content:center">
+        <button class="btn dark" id="holdToggle" type="button">Start hold</button>
+        <button class="btn plain" id="holdReset" type="button">Reset</button>
+      </div>
+      <p class="helper" style="margin:14px 0 0">Best completed hold: <b id="bestHold">none yet</b></p>
+    </div>
+    <div class="card">
+      <h3 class="serif" style="font-size:1.5rem;margin-bottom:12px">Check your line</h3>
+      <div id="holdChecks"></div>
+      <div class="verdict" style="margin-top:16px" id="holdVerdict">Tick each point before you start. A shorter hold with a clean line beats a long wobbly one.</div>
+    </div>
+  </div>
+</section>
+
+<section id="mudra" class="reveal">
+  <div class="sec-head"><div><div class="kicker">04 · Mudra flashcards</div><h2>Hands that tell the story</h2></div></div>
+  <p class="helper">Twelve single-hand (asamyuta) mudras to learn first. Tap the card to flip it, mark the ones you know, then test yourself in the quiz.</p>
+  <div class="split">
+    <div>
+      <div class="flash" id="flash" role="button" tabindex="0" aria-label="Flip flashcard">
+        <div class="flash-inner">
+          <div class="face front"><div class="eyebrow" id="flashCount">Card 1 of 12</div><h3 id="flashName">Pataka</h3><div class="meaning" id="flashMeaning">the flag</div><p style="color:#e8cfa8;font-size:.9rem">Tap to see how it is used</p></div>
+          <div class="face back"><h3 id="flashNameBack">Pataka</h3><div class="meaning" id="flashHow"></div><p id="flashUse" style="color:var(--muted)"></p></div>
+        </div>
+      </div>
+      <div class="row between" style="margin-top:14px">
+        <button class="btn plain small" id="flashPrev" type="button">Previous</button>
+        <button class="tickbtn" id="flashKnown" type="button">I know this</button>
+        <button class="btn plain small" id="flashShuffle" type="button">Shuffle</button>
+        <button class="btn plain small" id="flashNext" type="button">Next</button>
+      </div>
+      <p class="helper" style="margin-top:12px" id="knownCount"></p>
+    </div>
+    <div class="card">
+      <div class="row between"><h3 class="serif" style="font-size:1.5rem">Mudra quiz</h3><span class="tag" id="quizScore">Not started</span></div>
+      <p class="helper" style="margin:8px 0 0" id="quizQ">Ten questions. We show a meaning, you pick the mudra.</p>
+      <div class="quiz-opts" id="quizOpts"></div>
+      <div class="row" style="margin-top:16px"><button class="btn dark small" id="quizStart" type="button">Start quiz</button><span id="quizMsg" style="color:var(--muted);font-size:.92rem"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="session" class="reveal">
+  <div class="sec-head"><div><div class="kicker">05 · Session builder</div><h2>Today's practice, planned</h2></div></div>
+  <p class="helper">Choose how long you have. NrityaKit splits it into warm-up, base work, adavus, item practice and cool-down — tick each block as you finish it.</p>
+  <div class="card">
+    <div class="row between">
+      <div class="chips" id="planMins">
+        <button class="chip" type="button" data-mins="20">20 min</button>
+        <button class="chip on" type="button" data-mins="30">30 min</button>
+        <button class="chip" type="button" data-mins="45">45 min</button>
+        <button class="chip" type="button" data-mins="60">60 min</button>
+      </div>
+      <span class="tag" id="planProgress">0 of 5 blocks done</span>
+    </div>
+    <div class="plan-list" id="planList"></div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn dark" id="logPlan" type="button">Log this session</button>
+      <span class="helper" style="margin:0">Logging adds the full planned minutes to today's log.</span>
+    </div>
+  </div>
+</section>
+
+<section id="log" class="reveal">
+  <div class="sec-head"><div><div class="kicker">06 · Practice log</div><h2>Small days, stacked</h2></div></div>
+  <p class="helper">Consistency beats marathon sessions. Log every practice, even a short one — your streak counts days, not hours.</p>
+  <div class="card">
+    <div id="logList"></div>
+    <div class="form-grid">
+      <div><label class="f" for="logMins">Minutes practised</label><input type="number" id="logMins" min="1" max="600" value="30"></div>
+      <div><label class="f" for="logFocus">What did you work on?</label><input type="text" id="logFocus" maxlength="60" placeholder="e.g. Tatta adavu + varnam"></div>
+      <button class="btn dark" id="logAdd" type="button">Add today</button>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn plain small" id="copySummary" type="button">Copy summary</button>
+      <button class="btn plain small" id="removeSamples" type="button">Remove sample entries</button>
+      <button class="btn plain small" id="eraseAll" type="button">Erase everything</button>
+    </div>
+  </div>
+  <div class="flatlay">
+    <img src="nrityakit-flatlay.webp" alt="Ghungroo bells, folded maroon practice sari, oil lamp and a notebook of tala counts on ivory linen" onerror="this.style.display='none'">
+    <div class="cap"><div class="eyebrow">Before class</div><h3 class="serif" style="font-size:1.7rem;margin-top:6px">Bells tied, notebook open, water nearby.</h3><p style="color:#f0ddc0;max-width:560px">Arrive a few minutes early, warm up gently, and write down one correction from your guru after every class. That notebook becomes gold before an arangetram.</p></div>
+  </div>
+</section>
+
+<section id="guides" class="reveal">
+  <div class="sec-head"><div><div class="kicker">07 · Guides</div><h2>Plain words, honest practice</h2></div></div>
+  <p class="helper">Six short guides for students and parents. This app supports your guru's teaching — it never replaces it.</p>
+  <div class="guides" id="guideGrid"></div>
+</section>
+</main>
+
+<footer><b>NrityaKit</b> · Built for daily practice. Everything is stored only on this device — no account, no tracking.<br>
+<span style="font-size:.82rem">Tala counts and mudra uses follow common teaching; your school may vary. Follow your guru where they differ.</span></footer>
+
+<div id="coach" role="dialog" aria-modal="true" aria-labelledby="coachTitle">
+  <div class="coach-card">
+    <div class="eyebrow" id="coachStep">Step 1 of 3</div>
+    <h3 id="coachTitle">Welcome to the stage</h3>
+    <p id="coachText"></p>
+    <div class="row between" style="margin-top:20px">
+      <button class="btn plain small" id="coachSkip" type="button">Skip</button>
+      <button class="btn dark small" id="coachBtn" type="button">Next</button>
+    </div>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var todayStr=function(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+var TALAS=[
+ {id:"adi",name:"Adi talam",beats:8,groups:["Laghu · 4","Drutam · 2","Drutam · 2"],note:"The workhorse tala — most adavus and varnams live here."},
+ {id:"rupaka",name:"Rupaka talam",beats:6,groups:["Drutam · 2","Laghu · 4"],note:"A gentle six — common in padams and slower items."},
+ {id:"misra",name:"Misra chapu",beats:7,groups:["3","4"],note:"Seven that leans forward — feel the 3 + 4 lilt."},
+ {id:"khanda",name:"Khanda chapu",beats:5,groups:["2","3"],note:"Five with a skip in it — 2 + 3, never even."},
+ {id:"tisra",name:"Tisra ekam",beats:3,groups:["Laghu · 3"],note:"A simple three for early lessons and warm-ups."}
+];
+var ADAVU=[
+ {id:"tatta",name:"Tatta adavu",level:"Foundation",sollu:"Tai ya tai yi",counts:"8 counts, both feet",focus:"Stamping in araimandi with a still torso. The first step every student learns — and the one that never leaves."},
+ {id:"natta",name:"Natta adavu",level:"Foundation",sollu:"Tai yum tat tat",counts:"8 counts, heel strikes",focus:"Heel work and stretched legs. Keep the supporting knee bent and the back tall."},
+ {id:"visharu",name:"Visharu adavu",level:"Building",sollu:"Tai ya tai yi",counts:"8 counts, side steps",focus:"Travelling sideways without bobbing. Let the arms open cleanly on the stretch."},
+ {id:"tattimetti",name:"Tatti metti adavu",level:"Building",sollu:"Tat tai ta ha",counts:"8 counts, stamp + heel",focus:"Combines stamp and heel in one phrase. Crisp ankles, quiet shoulders."},
+ {id:"sarukkal",name:"Sarukkal adavu",level:"Building",sollu:"Tai ya tai yi",counts:"8 counts, gliding",focus:"Gliding steps that cover the stage. Slide, do not hop — the bells should whisper."},
+ {id:"kudittu",name:"Kudittu metti adavu",level:"Advanced",sollu:"Tat tai ta ha",counts:"8 counts, small jumps",focus:"Light jumps landing back into araimandi. Land soft, knees tracking over toes."},
+ {id:"mandi",name:"Mandi adavu",level:"Advanced",sollu:"Tai ya tai yi",counts:"8 counts, deep sit",focus:"Deep knee bends and floor work. Build strength gradually — never force depth."},
+ {id:"teermanam",name:"Teermanam adavu",level:"Advanced",sollu:"Ta ka di mi ta ka ju nu",counts:"Ending phrases",focus:"The finishing flourish that lands exactly on samam. Count backwards from the landing."}
+];
+var MUDRAS=[
+ {name:"Pataka",meaning:"the flag",how:"Four fingers straight together, thumb bent in.",use:"Beginning, clouds, a forest, blessing, stopping."},
+ {name:"Tripataka",meaning:"three parts of a flag",how:"Pataka with the ring finger bent down.",use:"A crown, a tree, a lamp flame, writing."},
+ {name:"Ardhapataka",meaning:"half flag",how:"Pataka with little and ring fingers bent.",use:"A knife, a tower, river banks, both / either."},
+ {name:"Kartarimukha",meaning:"scissors face",how:"Index and middle fingers spread like scissors.",use:"Separation, a creeper, lightning, disagreement."},
+ {name:"Mayura",meaning:"the peacock",how:"Ring finger touches thumb, other fingers spread.",use:"A peacock, a bird, applying tilak, fame."},
+ {name:"Ardhachandra",meaning:"half moon",how:"Thumb stretched out, fingers curved together.",use:"The moon, a hand at the neck, prayer, wonder."},
+ {name:"Arala",meaning:"bent",how:"Index finger bent, the rest curved gently.",use:"Drinking, a strong wind, nectar."},
+ {name:"Shukatunda",meaning:"parrot's beak",how:"Ring and little fingers bent, index and middle curved.",use:"Shooting an arrow, a parrot, a secret."},
+ {name:"Mushti",meaning:"the fist",how:"Fingers folded into the palm, thumb over them.",use:"Holding, steadiness, wrestling, grasping."},
+ {name:"Shikhara",meaning:"the peak",how:"Mushti with the thumb raised straight up.",use:"A bow, a pillar, a question, silence."},
+ {name:"Kapittha",meaning:"wood apple",how:"Index finger bent over the thumb in Mushti.",use:"Goddess Lakshmi, Saraswati, holding flowers."},
+ {name:"Kataka",meaning:"the link",how:"Index and thumb tips meet, other fingers raised.",use:"Picking flowers, holding a garland, loosening."}
+];
+var GUIDES=[
+ {t:"Warm up like you mean it",p:"Five minutes before class: neck rolls, shoulder circles, gentle ankle and knee bends, then a slow araimandi. Cold muscles tear; warm ones learn."},
+ {t:"Araimandi alignment",p:"Feet turned out from the hips, knees over the toes, tailbone down, chest open. If your knees cave in, come up a little — depth follows strength."},
+ {t:"Counting tala on the hand",p:"Clap on samam, count the laghu on your fingers, then wave for each drutam. Practise counting while someone else dances — it builds inner rhythm fast."},
+ {t:"Eyes lead, hands follow",p:"Drishti — where the eyes look — tells the audience where to look. Practise glances to the corners slowly, keeping the chin level and neck free."},
+ {t:"Ghungroo care",p:"Tie bells snug above the ankle bone, check knots before class, and store them dry in a cloth bag. A loose bell on stage is a hazard for everyone."},
+ {t:"Rest is practice too",p:"Sharp pain means stop and tell your guru. Sleep, water and protein rebuild what class breaks down. Two focused days beat six exhausted ones."}
+];
+var HOLD_CHECKS=["Feet turned out, heels together","Knees tracking over the toes","Tailbone tucked, back tall","Shoulders down, chin level","Breathing slow and normal"];
+function cycleMinutes(cycles,beats,bpm){return cycles*beats/bpm}
+function planFor(mins){
+ var table={20:[4,3,8,3,2],30:[5,5,12,5,3],45:[7,7,18,9,4],60:[8,10,24,12,6]};
+ var parts=table[mins]||table[30];
+ var blocks=[
+  {t:"Warm-up",p:"Neck, shoulders, ankles, gentle bends. Arrive in your body."},
+  {t:"Araimandi + posture",p:"Holds and slow rises. Check the line in a mirror if you have one."},
+  {t:"Adavu repetitions",p:"Pick two adavus. Slow first, then at class speed, both sides."},
+  {t:"Item practice",p:"Run one section of your current item to tala, start to finish."},
+  {t:"Cool-down",p:"Stretch calves, hips and back. Note one correction for next time."}];
+ return blocks.map(function(b,i){return{t:b.t,p:b.p,mins:parts[i]}});
+}
+function streakOf(sessions){
+ var days={};sessions.forEach(function(s){days[s.date]=true});
+ var start=days[todayStr(0)]?0:(days[todayStr(-1)]?-1:null);
+ if(start===null)return 0;
+ var n=0;while(days[todayStr(start-n)])n++;
+ return n;
+}
+var KEY="nrityakit_v1",state=null;
+function seed(){return{seen:false,mastery:{},practiced:{},bestHold:0,known:[],quizBest:null,planMins:30,planTicks:{},
+ sessions:[{id:"s1",date:todayStr(-1),minutes:30,focus:"Tatta adavu, both speeds",sample:true},
+           {id:"s2",date:todayStr(-2),minutes:45,focus:"Full class + varnam section",sample:true},
+           {id:"s3",date:todayStr(-4),minutes:20,focus:"Mudra revision at home",sample:true}]}}
+function load(){try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+ if(!state.sessions)state=seed();save()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+/* intro */
+load();
+var title="NRITYAKIT";$("introTitle").innerHTML=title.split("").map(function(c,i){return '<span style="animation-delay:'+(i*70)+'ms">'+c+"</span>"}).join("");
+var quick=!!state.seen,introDone=false;
+var bar=$("introBar"),t0=Date.now(),dur=quick?900:3400;
+var barInt=setInterval(function(){var p=Math.min(100,(Date.now()-t0)/dur*100);bar.style.width=p+"%";if(p>=100)finishIntro()},60);
+function finishIntro(){if(introDone)return;introDone=true;clearInterval(barInt);bar.style.width="100%";
+ var intro=$("intro");intro.classList.add("open");
+ setTimeout(function(){intro.classList.add("done");maybeCoach()},quick?250:1100)}
+$("intro").addEventListener("click",finishIntro);
+$("intro").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" ")finishIntro()});
+/* coach */
+var COACH=[
+ {t:"Welcome to the stage",p:"NrityaKit is your daily practice companion: a tala metronome, adavu library, mudra flashcards and a practice log. Nothing leaves this device."},
+ {t:"Count the cycle",p:"In the tala section, pick Adi talam and press Start. The gold dot is samam — beat one. Say the sollukattu out loud until the cycle feels round."},
+ {t:"Small days, stacked",p:"Build a session for the time you have, tick the blocks, and log it. A 20-minute day still grows the streak."}];
+var coachI=0;
+function maybeCoach(){if(state.seen)return;coachI=0;showCoach();$("coach").classList.add("show")}
+function showCoach(){$("coachStep").textContent="Step "+(coachI+1)+" of 3";$("coachTitle").textContent=COACH[coachI].t;$("coachText").textContent=COACH[coachI].p;$("coachBtn").textContent=coachI===2?"Start practising":"Next"}
+function endCoach(){state.seen=true;save();$("coach").classList.remove("show")}
+$("coachBtn").addEventListener("click",function(){if(coachI<2){coachI++;showCoach()}else endCoach()});
+$("coachSkip").addEventListener("click",endCoach);
+/* stats */
+function renderStats(){
+ $("statSessions").textContent=state.sessions.length;
+ var week=0;for(var i=0;i<7;i++){var d=todayStr(-i);state.sessions.forEach(function(s){if(s.date===d)week+=+s.minutes||0})}
+ $("statMinutes").textContent=week;
+ $("statStreak").textContent=streakOf(state.sessions);
+ $("statQuiz").textContent=state.quizBest==null?"—":state.quizBest+" / 10";
+}
+/* tala */
+var tala=TALAS[0],beat=0,cycle=0,talaTimer=null,audioCtx=null;
+var sel=$("talaSelect");
+sel.innerHTML=TALAS.map(function(t){return '<option value="'+t.id+'">'+t.name+" · "+t.beats+" beats</option>"}).join("");
+function drawRing(){
+ var ring=$("talaRing");ring.querySelectorAll(".beat-dot").forEach(function(n){n.remove()});
+ for(var i=0;i<tala.beats;i++){
+   var d=document.createElement("div");d.className="beat-dot"+(i===0?" samam":"");d.textContent=i+1;d.dataset.beat=i;
+   var ang=(i/tala.beats)*Math.PI*2-Math.PI/2,R=ring.clientWidth*0.41||130;
+   d.style.transform="translate("+(Math.cos(ang)*R)+"px,"+(Math.sin(ang)*R)+"px)";
+   ring.appendChild(d);
+ }
+ $("grouping").innerHTML=tala.groups.map(function(g){return "<span>"+esc(g)+"</span>"}).join("");
+}
+function talaVerdict(){
+ var bpm=+$("bpm").value,cyc=Math.max(1,+$("cycles").value||1);
+ var mins=cycleMinutes(cyc,tala.beats,bpm);
+ var shown=mins<1?Math.round(mins*60)+" seconds":(Math.round(mins*10)/10)+(Math.round(mins*10)/10===1?" minute":" minutes");
+ $("talaVerdict").innerHTML="<b>"+esc(tala.name)+"</b> — "+esc(tala.note)+"<br>"+cyc+" cycles × "+tala.beats+" beats at "+bpm+" bpm takes about <b>"+shown+"</b>.";
+ $("bpmHint").textContent=bpm<60?"Very slow — good for learning new steps.":bpm<=95?"Steady practice speed.":bpm<=125?"Class speed — stay relaxed in the shoulders.":"Fast. Only if the slow version is already clean.";
+}
+function click(accent){
+ try{
+   if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC()}
+   if(audioCtx.state==="suspended")audioCtx.resume();
+   var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.frequency.value=accent?1560:980;o.type="sine";
+   g.gain.setValueAtTime(accent?0.22:0.12,audioCtx.currentTime);
+   g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+0.12);
+   o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.13);
+ }catch(e){}
+}
+function tickBeat(){
+ beat=beat%tala.beats+1;
+ if(beat===1)cycle++;
+ $("beatNow").textContent=beat;$("cycleNow").textContent="Cycle "+cycle;
+ document.querySelectorAll(".beat-dot").forEach(function(d){d.classList.toggle("now",+d.dataset.beat===beat-1)});
+ click(beat===1);
+}
+function stopTala(){if(talaTimer){clearInterval(talaTimer);talaTimer=null}$("talaToggle").textContent="Start tala"}
+function startTala(){stopTala();beat=0;cycle=0;tickBeat();talaTimer=setInterval(tickBeat,60000/(+$("bpm").value));$("talaToggle").textContent="Stop tala"}
+$("talaToggle").addEventListener("click",function(){talaTimer?stopTala():startTala()});
+sel.addEventListener("change",function(){tala=TALAS.filter(function(t){return t.id===sel.value})[0]||TALAS[0];stopTala();beat=0;cycle=0;$("beatNow").textContent="–";$("cycleNow").textContent="Cycle 0";drawRing();talaVerdict()});
+$("bpm").addEventListener("input",function(){$("bpmLabel").textContent=$("bpm").value;talaVerdict();if(talaTimer)startTala()});
+$("cycles").addEventListener("input",talaVerdict);
+/* adavu */
+var adavuFilter="All";
+function starSVG(){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>'}
+function renderAdavu(){
+ var today=todayStr(0),done=state.practiced[today]||[];
+ $("adavuRail").innerHTML=ADAVU.filter(function(a){return adavuFilter==="All"||a.level===adavuFilter}).map(function(a){
+  var m=state.mastery[a.id]||0,stars="";
+  for(var i=1;i<=3;i++)stars+='<button type="button" class="'+(i<=m?"on":"")+'" data-star="'+a.id+":"+i+'" aria-label="'+esc(a.name)+" mastery "+i+' of 3">'+starSVG()+"</button>";
+  var isDone=done.indexOf(a.id)>=0;
+  return '<article class="adavu"><span class="lvl">'+esc(a.level)+'</span><h3>'+esc(a.name)+'</h3><div class="sollu">“'+esc(a.sollu)+'”</div><div class="tag" style="align-self:flex-start">'+esc(a.counts)+'</div><p>'+esc(a.focus)+'</p><div class="stars">'+stars+'</div><button type="button" class="tickbtn'+(isDone?" on":"")+'" data-practised="'+a.id+'">'+(isDone?"Practised today":"Mark practised today")+"</button></article>";
+ }).join("");
+}
+$("adavuFilters").addEventListener("click",function(e){var b=e.target.closest("[data-filter]");if(!b)return;
+ document.querySelectorAll("#adavuFilters .chip").forEach(function(c){c.classList.toggle("on",c===b)});
+ adavuFilter=b.dataset.filter;renderAdavu()});
+$("adavuRail").addEventListener("click",function(e){
+ var s=e.target.closest("[data-star]"),p=e.target.closest("[data-practised]");
+ if(s){var parts=s.dataset.star.split(":");state.mastery[parts[0]]=+parts[1];save();renderAdavu();return}
+ if(p){var today=todayStr(0);state.practiced[today]=state.practiced[today]||[];
+  var i=state.practiced[today].indexOf(p.dataset.practised);
+  if(i>=0)state.practiced[today].splice(i,1);else state.practiced[today].push(p.dataset.practised);
+  save();renderAdavu()}
+});
+/* hold */
+var holdTarget=60,holdLeft=60,holdTimer=null,holdChecks={};
+function drawHold(){$("holdTime").textContent=Math.ceil(holdLeft);
+ $("holdArc").style.strokeDashoffset=String(578*(1-holdLeft/holdTarget));
+ $("bestHold").textContent=state.bestHold?state.bestHold+" seconds":"none yet"}
+function stopHold(msg){if(holdTimer){clearInterval(holdTimer);holdTimer=null}$("holdToggle").textContent="Start hold";if(msg)toast(msg)}
+$("holdPresets").addEventListener("click",function(e){var b=e.target.closest("[data-hold]");if(!b)return;
+ document.querySelectorAll("#holdPresets .chip").forEach(function(c){c.classList.toggle("on",c===b)});
+ holdTarget=+b.dataset.hold;holdLeft=holdTarget;stopHold();drawHold()});
+$("holdToggle").addEventListener("click",function(){
+ if(holdTimer){stopHold("Paused — shake the legs out.");return}
+ if(holdLeft<=0)holdLeft=holdTarget;
+ $("holdToggle").textContent="Pause";
+ holdTimer=setInterval(function(){holdLeft-=0.25;
+  if(holdLeft<=0){holdLeft=0;drawHold();stopHold("Hold complete. Rise slowly.");
+   if(holdTarget>state.bestHold){state.bestHold=holdTarget;save();drawHold()}
+   click(true);return}
+  drawHold()},250);
+});
+$("holdReset").addEventListener("click",function(){stopHold();holdLeft=holdTarget;drawHold()});
+function renderHoldChecks(){
+ $("holdChecks").innerHTML=HOLD_CHECKS.map(function(c,i){
+  var on=!!holdChecks[i];
+  return '<div class="log-row" style="margin-top:8px"><button type="button" class="tickbtn'+(on?" on":"")+'" data-check="'+i+'" aria-label="Toggle: '+esc(c)+'">'+(on?"Done":"Tick")+'</button><div class="what">'+esc(c)+"</div></div>"}).join("");
+ var n=Object.keys(holdChecks).filter(function(k){return holdChecks[k]}).length;
+ $("holdVerdict").innerHTML=n===HOLD_CHECKS.length?"<b>Line checked.</b> Start the hold — small and steady beats deep and shaky.":n+" of "+HOLD_CHECKS.length+" points checked. Tick each point before you start.";
+}
+$("holdChecks").addEventListener("click",function(e){var b=e.target.closest("[data-check]");if(!b)return;
+ holdChecks[b.dataset.check]=!holdChecks[b.dataset.check];renderHoldChecks()});
+/* mudra flashcards */
+var cardI=0,order=MUDRAS.map(function(_,i){return i});
+function renderCard(){
+ var m=MUDRAS[order[cardI]];
+ $("flashCount").textContent="Card "+(cardI+1)+" of "+MUDRAS.length;
+ $("flashName").textContent=m.name;$("flashMeaning").textContent=m.meaning;
+ $("flashNameBack").textContent=m.name;$("flashHow").textContent=m.how;$("flashUse").textContent="Used for: "+m.use;
+ $("flash").classList.remove("flipped");
+ var known=state.known.indexOf(m.name)>=0;
+ $("flashKnown").classList.toggle("on",known);
+ $("flashKnown").textContent=known?"Known":"I know this";
+ $("knownCount").textContent=state.known.length+" of "+MUDRAS.length+" mudras marked known.";
+}
+$("flash").addEventListener("click",function(){$("flash").classList.toggle("flipped")});
+$("flash").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();$("flash").classList.toggle("flipped")}});
+$("flashNext").addEventListener("click",function(){cardI=(cardI+1)%MUDRAS.length;renderCard()});
+$("flashPrev").addEventListener("click",function(){cardI=(cardI-1+MUDRAS.length)%MUDRAS.length;renderCard()});
+$("flashShuffle").addEventListener("click",function(){
+ for(var i=order.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}
+ cardI=0;renderCard();toast("Deck shuffled.")});
+$("flashKnown").addEventListener("click",function(){
+ var name=MUDRAS[order[cardI]].name,i=state.known.indexOf(name);
+ if(i>=0)state.known.splice(i,1);else state.known.push(name);
+ save();renderCard()});
+/* quiz */
+var quiz=null;
+function quizQuestion(){
+ var pool=MUDRAS.slice();
+ for(var i=pool.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=pool[i];pool[i]=pool[j];pool[j]=t}
+ var answer=pool[0],opts=pool.slice(0,4);
+ for(var k=opts.length-1;k>0;k--){var j2=Math.floor(Math.random()*(k+1));var t2=opts[k];opts[k]=opts[j2];opts[j2]=t2}
+ quiz.current=answer;quiz.locked=false;
+ $("quizQ").innerHTML="Question "+(quiz.n+1)+" of 10 — which mudra means <b>“"+esc(answer.meaning)+"”</b>?";
+ $("quizScore").textContent="Score "+quiz.score+" / "+quiz.n;
+ $("quizOpts").innerHTML=opts.map(function(o){return '<button type="button" data-opt="'+esc(o.name)+'">'+esc(o.name)+"</button>"}).join("");
+}
+$("quizStart").addEventListener("click",function(){quiz={n:0,score:0,current:null,locked:false};$("quizMsg").textContent="";$("quizStart").textContent="Restart quiz";quizQuestion()});
+$("quizOpts").addEventListener("click",function(e){
+ var b=e.target.closest("[data-opt]");if(!b||!quiz||quiz.locked)return;quiz.locked=true;
+ var right=b.dataset.opt===quiz.current.name;
+ if(right)quiz.score++;
+ document.querySelectorAll("#quizOpts button").forEach(function(x){
+  if(x.dataset.opt===quiz.current.name)x.classList.add("right");
+  else if(x===b)x.classList.add("wrong")});
+ $("quizMsg").textContent=right?"Correct — "+quiz.current.name+", "+quiz.current.meaning+".":"That was "+quiz.current.name+" ("+quiz.current.meaning+").";
+ quiz.n++;$("quizScore").textContent="Score "+quiz.score+" / "+quiz.n;
+ setTimeout(function(){
+  if(quiz.n>=10){
+   if(state.quizBest==null||quiz.score>state.quizBest)state.quizBest=quiz.score;
+   save();renderStats();
+   $("quizQ").innerHTML="<b>Quiz done: "+quiz.score+" / 10.</b> "+(quiz.score>=8?"Stage-ready hands.":quiz.score>=5?"Getting there — flip the cards you missed.":"Flip through the flashcards, then try again.");
+   $("quizOpts").innerHTML="";$("quizStart").textContent="Play again";quiz=null;
+  }else quizQuestion();
+ },1100);
+});
+/* session plan */
+function renderPlan(){
+ var plan=planFor(state.planMins),ticks=state.planTicks[todayStr(0)+":"+state.planMins]||[];
+ document.querySelectorAll("#planMins .chip").forEach(function(c){c.classList.toggle("on",+c.dataset.mins===state.planMins)});
+ $("planList").innerHTML=plan.map(function(b,i){
+  var done=ticks.indexOf(i)>=0;
+  return '<div class="plan-item'+(done?" done":"")+'"><div class="mins">'+b.mins+' min</div><div style="flex:1"><h4>'+esc(b.t)+'</h4><p>'+esc(b.p)+'</p></div><button type="button" class="tickbtn'+(done?" on":"")+'" data-plan="'+i+'">'+(done?"Done":"Tick")+"</button></div>"}).join("");
+ $("planProgress").textContent=ticks.length+" of "+plan.length+" blocks done · "+state.planMins+" min total";
+}
+$("planMins").addEventListener("click",function(e){var b=e.target.closest("[data-mins]");if(!b)return;
+ state.planMins=+b.dataset.mins;save();renderPlan()});
+$("planList").addEventListener("click",function(e){var b=e.target.closest("[data-plan]");if(!b)return;
+ var key=todayStr(0)+":"+state.planMins;state.planTicks[key]=state.planTicks[key]||[];
+ var i=state.planTicks[key].indexOf(+b.dataset.plan);
+ if(i>=0)state.planTicks[key].splice(i,1);else state.planTicks[key].push(+b.dataset.plan);
+ save();renderPlan()});
+$("logPlan").addEventListener("click",function(){
+ state.sessions.push({id:"u"+Date.now(),date:todayStr(0),minutes:state.planMins,focus:"Planned "+state.planMins+"-minute session"});
+ save();renderLog();renderStats();toast("Session logged. Streak protected.")});
+/* log */
+function fmtDate(d){
+ if(d===todayStr(0))return "Today";
+ if(d===todayStr(-1))return "Yesterday";
+ var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0];
+}
+function renderLog(){
+ var rows=state.sessions.slice().sort(function(a,b){return b.date.localeCompare(a.date)});
+ $("logList").innerHTML=rows.length?rows.map(function(s){
+  return '<div class="log-row"><div class="when">'+esc(fmtDate(s.date))+'</div><div class="what"><b>'+(+s.minutes)+' min</b> '+(s.sample?'<span class="tag">Sample</span>':"")+'<small>'+esc(s.focus||"Practice")+'</small></div><button type="button" class="del" data-del="'+esc(s.id)+'" aria-label="Delete entry">×</button></div>'}).join("")
+  :'<p class="helper" style="margin:0">No sessions yet. Log your first practice below — even ten minutes counts.</p>';
+}
+$("logList").addEventListener("click",function(e){var b=e.target.closest("[data-del]");if(!b)return;
+ state.sessions=state.sessions.filter(function(s){return s.id!==b.dataset.del});
+ save();renderLog();renderStats()});
+$("logAdd").addEventListener("click",function(){
+ var mins=Math.max(1,Math.min(600,+$("logMins").value||0));
+ var focus=$("logFocus").value.trim()||"Practice";
+ state.sessions.push({id:"u"+Date.now(),date:todayStr(0),minutes:mins,focus:focus});
+ $("logFocus").value="";save();renderLog();renderStats();toast(mins+" minutes logged for today.")});
+$("removeSamples").addEventListener("click",function(){
+ var before=state.sessions.length;
+ state.sessions=state.sessions.filter(function(s){return !s.sample});
+ save();renderLog();renderStats();
+ toast(before===state.sessions.length?"No sample entries left.":"Sample entries removed. Your own log is untouched.")});
+var eraseArmed=false;
+$("eraseAll").addEventListener("click",function(){
+ if(!eraseArmed){eraseArmed=true;$("eraseAll").textContent="Tap again to erase all";setTimeout(function(){eraseArmed=false;$("eraseAll").textContent="Erase everything"},3500);return}
+ var seen=state.seen;state=seed();state.seen=seen;state.sessions=[];
+ eraseArmed=false;$("eraseAll").textContent="Erase everything";
+ save();renderAll();toast("Everything erased. Fresh stage.")});
+$("copySummary").addEventListener("click",function(){
+ var week=0;for(var i=0;i<7;i++){var d=todayStr(-i);state.sessions.forEach(function(s){if(s.date===d)week+=+s.minutes||0})}
+ var text="NrityaKit practice summary\nSessions logged: "+state.sessions.length+"\nMinutes this week: "+week+"\nDay streak: "+streakOf(state.sessions)+"\nMudras known: "+state.known.length+" / "+MUDRAS.length+"\nBest araimandi hold: "+(state.bestHold?state.bestHold+" seconds":"none yet")+(state.quizBest!=null?"\nBest mudra quiz: "+state.quizBest+" / 10":"");
+ function done(){toast("Summary copied.")}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback()})}else fallback();
+ function fallback(){var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove();done()}
+});
+/* guides */
+$("guideGrid").innerHTML=GUIDES.map(function(g,i){
+ return '<article class="guide"><div class="num">'+String(i+1).padStart(2,"0")+'</div><h3>'+esc(g.t)+'</h3><p>'+esc(g.p)+"</p></article>"}).join("");
+/* reveal */
+if("IntersectionObserver" in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.08});
+ document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+}else document.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});
+window.addEventListener("resize",drawRing);
+function renderAll(){renderStats();drawRing();talaVerdict();renderAdavu();drawHold();renderHoldChecks();renderCard();renderPlan();renderLog()}
+renderAll();
+window.__nritya={TALAS:TALAS,ADAVU:ADAVU,MUDRAS:MUDRAS,GUIDES:GUIDES,cycleMinutes:cycleMinutes,planFor:planFor,streakOf:streakOf,todayStr:todayStr};
+})();
+</script>
+</body>
+</html>
