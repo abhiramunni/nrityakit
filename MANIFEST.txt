@@ -1,0 +1,29 @@
+NrityaKit — file manifest
+Live: https://abhiramunni.github.io/nrityakit/
+
+.gitignore	24 bytes
+.nojekyll	0 bytes
+404.html	477 bytes
+ACCESSIBILITY.md	426 bytes
+ADAVU.md	386 bytes
+ARAIMANDI.md	404 bytes
+CHANGELOG.md	314 bytes
+CONTRIBUTING.md	467 bytes
+FAQ.md	586 bytes
+GLOSSARY.md	506 bytes
+LICENSE	1069 bytes
+MUDRAS.md	444 bytes
+PRACTICE-PLAN.md	363 bytes
+PRIVACY.md	380 bytes
+README.md	2475 bytes
+ROADMAP.md	279 bytes
+TALA.md	545 bytes
+favicon.svg	321 bytes
+index.html	54579 bytes
+nrityakit-flatlay.webp	140476 bytes
+nrityakit-hero.webp	59662 bytes
+qa-test.js	9456 bytes
+robots.txt	84 bytes
+sitemap.xml	231 bytes
+
+index.html is the whole app. Photos are AI-generated for this project.
